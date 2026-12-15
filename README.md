@@ -1,1 +1,81 @@
-# review-m11-anggarubady
+# Review Paper & Implementasi Deep Learning: Deteksi Pneumonia dari Citra X-Ray Dada
+
+Repositori ini berisi tinjauan kritis (review) serta hasil uji coba implementasi model Deep Learning untuk klasifikasi penyakit pneumonia menggunakan citra rontgen dada (*Chest X-Ray*), sebagai bagian dari tugas mata kuliah *The Implementation of Artificial Intelligence* (Pertemuan 11).
+
+---
+
+## 1. Deskripsi Permasalahan
+Pneumonia merupakan infeksi saluran pernapasan akut yang menjadi salah satu penyebab utama kematian balita dan lansia di seluruh dunia. Diagnosis standar yang paling umum digunakan adalah pemeriksaan citra rontgen dada (*Chest X-Ray*). Namun, interpretasi citra X-Ray secara manual membutuhkan keahlian radiolog yang tinggi dan rentan mengalami subjektivitas atau kelelahan manusia (*human error*), terutama di fasilitas kesehatan dengan rasio dokter spesialis radiologi yang terbatas dan lonjakan pasien yang tinggi.
+
+Oleh karena itu, dibutuhkan sistem pendukung keputusan klinis (*Clinical Decision Support System*) berbasis *Computer Vision* yang mampu melakukan penyaringan awal (*screening*) citra rontgen secara cepat, objektif, dan konsisten untuk membedakan paru-paru **Normal** dengan paru-paru yang terindikasi **Pneumonia**.
+
+---
+
+## 2. Ringkasan Metode Machine Learning / Deep Learning
+Pendekatan yang digunakan dalam penelitian acuan dan repositori ini adalah **Convolutional Neural Network (CNN)** dengan teknik **Transfer Learning**:
+* **Transfer Learning (InceptionV3 / VGG16 / ResNet):** Alih-alih melatih arsitektur jaringan saraf tiruan dari nol (*from scratch*) yang membutuhkan jutaan gambar medis berlabel, model memanfaatkan bobot (*weights*) yang sudah dilatih sebelumnya pada dataset besar **ImageNet**.
+* **Feature Extraction & Fine-Tuning:** Lapisan konvolusi awal dipertahankan untuk menangkap fitur visual dasar (tepi, tekstur, kontras bayangan paru), sementara lapisan akhir (*fully connected / dense layers*) dimodifikasi dan dilatih ulang khusus untuk klasifikasi biner (*Normal* vs *Pneumonia*).
+
+---
+
+## 3. Alur Proses (Pipeline)
+Alur pengerjaan dari data mentah hingga evaluasi model berjalan dalam tiga tahap utama:
+
+1. **Pra-pemrosesan Data (*Preprocessing*):**
+   * **Resizing & Normalisasi:** Menyeragamkan dimensi seluruh gambar X-Ray (misalnya ke ukuran `224x224` atau `150x150` piksel) serta melakukan penskalaan nilai piksel dari rentang `[0, 255]` menjadi `[0, 1]` agar proses konvergensi gradien lebih stabil.
+   * **Data Augmentation:** Menerapkan transformasi acak seperti rotasi ringan, *zoom*, *horizontal flip*, dan pergeseran (*width/height shift*) pada data latih untuk mengatasi ketidakseimbangan jumlah kelas (*class imbalance*) antara sampel Pneumonia dan Normal serta mencegah *overfitting*.
+
+2. **Pemodelan (*Modeling*):**
+   * Memuat arsitektur dasar *pre-trained* CNN tanpa lapisan klasifikasi teratas (`include_top=False`).
+   * Menambahkan lapisan *Global Average Pooling* atau *Flatten*, diikuti lapisan *Dense* dengan aktivasi `ReLU`, *Dropout* untuk regularisasi, dan lapisan output dengan fungsi aktivasi `Sigmoid` (untuk klasifikasi 2 kelas).
+   * Melatih model menggunakan *optimizer* **Adam** dan fungsi kerugian **Binary Cross-Entropy**.
+
+3. **Evaluasi (*Evaluation*):**
+   * Mengukur performa model pada data uji (*test set*) yang belum pernah dilihat sebelumnya menggunakan metrik **Accuracy**, **Precision**, **Recall (Sensitivity)**, **F1-Score**, serta **Confusion Matrix** dan kurva **ROC-AUC**.
+
+---
+
+## 4. Kelebihan dan Keterbatasan
+
+### Kelebihan
+* **Efisiensi Komputasi & Data:** Penggunaan *Transfer Learning* membuat model mampu mencapai akurasi tinggi (>90%) meskipun jumlah dataset medis yang tersedia relatif terbatas (sekitar 5.800 citra).
+* **Kecepatan Inferensi:** Setelah dilatih, model dapat memprediksi ratusan citra X-Ray hanya dalam hitungan detik, sehingga sangat membantu proses triase cepat di IGD atau puskesmas daerah.
+* **Ekstraksi Fitur Otomatis:** Model tidak memerlukan rekayasa fitur manual (*hand-crafted features*) untuk mengenali pola kabut/opasitas (*infiltrates*) pada paru-paru.
+
+### Keterbatasan
+* **Bias Demografis Dataset:** Dataset rujukan (Guangzhou Women and Children’s Medical Center) sebagian besar berasal dari pasien anak-anak usia 1–5 tahun, sehingga generalisasi model jika langsung diterapkan pada pasien dewasa atau lansia berpotensi menurun.
+* **Sifat *Black-Box*:** Prediksi standar CNN hanya mengeluarkan probabilitas tanpa menunjukkan area spesifik pada paru-paru yang menjadi dasar keputusan, sehingga dokter sulit memverifikasi alasan diagnosis secara visual tanpa bantuan teknik *Explainable AI* seperti Grad-CAM.
+* **Keterbatasan Klasifikasi Biner:** Model hanya membedakan normal dan pneumonia secara umum, belum membedakan secara spesifik antara pneumonia akibat bakteri atau virus yang membutuhkan penanganan obat berbeda (antibiotik vs suportif).
+
+---
+
+## 5. Insight yang Diperoleh
+1. **Pentingnya Metrik *Recall* dibanding *Accuracy* dalam Konteks Medis:** Dalam kasus medis seperti deteksi pneumonia, kesalahan prediksi *False Negative* (pasien sakit tetapi diprediksi sehat) jauh lebih berbahaya daripada *False Positive*. Oleh karena itu, evaluasi tidak boleh hanya terpaku pada akurasi keseluruhan, melainkan harus memprioritaskan nilai *Recall* yang tinggi.
+2. **Urgensi *Explainable AI* (XAI) untuk Adopsi Klinis:** Agar sistem AI benar-benar dipercaya dan digunakan oleh dokter di rumah sakit, integrasi visualisasi seperti **Grad-CAM** (*Gradient-weighted Class Activation Mapping*) sangat krusial untuk menyoroti area paru-paru yang bermasalah sebagai bukti pendukung bagi radiolog.
+3. **Kualitas Data & Standarisasi Alat:** Perbedaan kalibrasi mesin X-Ray antar rumah sakit dapat memengaruhi tingkat kecerahan dan kontras gambar, sehingga proses normalisasi dan augmentasi pencahayaan menjadi kunci ketahanan (*robustness*) model di dunia nyata.
+
+---
+
+## 6. Uji Coba Notebook di Google Colab
+Berikut adalah dokumentasi hasil pengujian notebook dari repositori acuan pada lingkungan Google Colab (menggunakan runtime GPU T4):
+
+* **Status Uji Coba:** *(Isi: Berhasil dijalankan / Mengalami kendala dependensi versi library)*
+* **Ringkasan Hasil / Catatan Teknis:** 
+  *(Contoh jika berhasil: Notebook berhasil dijalankan hingga tahap evaluasi pada data uji dengan akurasi mencapai ~91.5%. Penyesuaian kecil dilakukan pada path direktori dataset agar terhubung dengan Google Drive/Kaggle API.)*
+  *(Contoh jika error: Muncul error `ImportError / AttributeError` karena perbedaan versi TensorFlow/Keras bawaan Colab 2026 dengan kode lama di repositori; sudah dicoba penyesuaian import modul `tensorflow.keras`.)*
+
+### Screenshot Hasil Eksekusi Colab
+*(Ganti link di bawah ini setelah Anda mengunggah file gambar screenshot ke repositori GitHub Anda)*
+
+![Screenshot Hasil Colab](screenshot-colab.png)
+
+---
+
+## 7. Sumber Referensi
+1. **Paper Utama:**  
+   Kermany, D. S., Goldbaum, M., Cai, W., Valentim, C. C., Liang, H., Baxter, S. L., ... & Zhang, K. (2018). *Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning*. Cell, 172(5), 1122-1131.  
+   **DOI / Link:** [https://doi.org/10.1016/j.cell.2018.02.010](https://doi.org/10.1016/j.cell.2018.02.010)
+
+2. **Repositori GitHub Acuan:**  
+   Patel, A. (2020). *Chest X-Ray Pneumonia Detection using Deep Learning*.  
+   **Link Repositori:** [https://github.com/ashishpatel26/Chest-Xray-Pneumonia-Detection-using-Deep-Learning](https://github.com/ashishpatel26/Chest-Xray-Pneumonia-Detection-using-Deep-Learning)
