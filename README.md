@@ -66,8 +66,13 @@ Berikut adalah dokumentasi hasil pengujian notebook `copy of chest_xray.ipynb` d
 * **Hasil Pelatihan Model:**
   Model mencapai akurasi pelatihan sebesar **97,35%** (`loss: 0.0729`) dan akurasi validasi sebesar **75,96%** (`val_loss: 1.0725`) pada epoch ke-3. Perbedaan antara akurasi latih dan validasi ini menunjukkan indikasi awal *overfitting* karena keterbatasan jumlah epoch dan belum diterapkannya regularisasi *Dropout*.
 
+## Screenshot Hasil Colab Awal
 ![Screenshot Hasil Colab](chest%20error.png)
+
+## Screenshot Hasil Perbaikan 1
 ![Hasil Perbaikan 1](Hasil_Perbaikan.png)
+
+## Screenshot Hasil Perbaikan 2
 ![Hasil Perbaikan 2](Hasil_Perbaikan2.png)
 
 ---
