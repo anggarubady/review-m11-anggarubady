@@ -59,15 +59,11 @@ Alur pengerjaan dari data mentah hingga evaluasi model berjalan dalam tiga tahap
 ## 6. Uji Coba Notebook di Google Colab
 Berikut adalah dokumentasi hasil pengujian notebook dari repositori acuan pada lingkungan Google Colab (menggunakan runtime GPU T4):
 
-* **Status Uji Coba:** *(Isi: Berhasil dijalankan / Mengalami kendala dependensi versi library)*
-* **Ringkasan Hasil / Catatan Teknis:** 
-  *(Contoh jika berhasil: Notebook berhasil dijalankan hingga tahap evaluasi pada data uji dengan akurasi mencapai ~91.5%. Penyesuaian kecil dilakukan pada path direktori dataset agar terhubung dengan Google Drive/Kaggle API.)*
-  *(Contoh jika error: Muncul error `ImportError / AttributeError` karena perbedaan versi TensorFlow/Keras bawaan Colab 2026 dengan kode lama di repositori; sudah dicoba penyesuaian import modul `tensorflow.keras`.)*
+* **Status Uji Coba: Berhasil memuat seluruh pustaka utama (TensorFlow, Keras, PIL, NumPy, Matplotlib, Scikit-Learn), namun berhenti pada tahap mounting Google Drive (MessageError: Error: credential propagation was unsuccessful) dan pemuatan dataset karena direktori lokal milik pembuat repositori (/content/drive/MyDrive/MLProjects/dataset/chest_xray) tidak tersedia.
 
 ### Screenshot Hasil Eksekusi Colab
-*(Ganti link di bawah ini setelah Anda mengunggah file gambar screenshot ke repositori GitHub Anda)*
 
-![Screenshot Hasil Colab](screenshot-colab.png)
+![Screenshot Hasil Colab](chest%20error.png)
 
 ---
 
@@ -77,5 +73,5 @@ Berikut adalah dokumentasi hasil pengujian notebook dari repositori acuan pada l
    **DOI / Link:** [https://doi.org/10.1016/j.cell.2018.02.010](https://doi.org/10.1016/j.cell.2018.02.010)
 
 2. **Repositori GitHub Acuan:**  
-   Patel, A. (2020). *Chest X-Ray Pneumonia Detection using Deep Learning*.  
-   **Link Repositori:** [https://github.com/ashishpatel26/Chest-Xray-Pneumonia-Detection-using-Deep-Learning](https://github.com/ashishpatel26/Chest-Xray-Pneumonia-Detection-using-Deep-Learning)
+   Mobarak, I. Pneumonia Detection using Chest X-ray Images. 
+   **Link Repositori:** [https://github.com/inuwamobarak/chest-xray-pneumonia-detection](https://github.com/inuwamobarak/chest-xray-pneumonia-detection)
