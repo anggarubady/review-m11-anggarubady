@@ -57,13 +57,18 @@ Alur pengerjaan dari data mentah hingga evaluasi model berjalan dalam tiga tahap
 ---
 
 ## 6. Uji Coba Notebook di Google Colab
-Berikut adalah dokumentasi hasil pengujian notebook dari repositori acuan pada lingkungan Google Colab (menggunakan runtime GPU T4):
+Berikut adalah dokumentasi hasil pengujian notebook `copy of chest_xray.ipynb` dari repositori acuan pada lingkungan Google Colab (runtime GPU T4):
 
-* **Status Uji Coba: Berhasil memuat seluruh pustaka utama (TensorFlow, Keras, PIL, NumPy, Matplotlib, Scikit-Learn), namun berhenti pada tahap mounting Google Drive (MessageError: Error: credential propagation was unsuccessful) dan pemuatan dataset karena direktori lokal milik pembuat repositori (/content/drive/MyDrive/MLProjects/dataset/chest_xray) tidak tersedia.
-
-### Screenshot Hasil Eksekusi Colab
+* **Status Uji Coba:** Berhasil dijalankan hingga tahap pelatihan model CNN (*3 Epoch*) dan penyimpanan model (`xray_model.hdf5`).
+* **Penyesuaian Teknis yang Dilakukan:**
+  1. Menghubungkan dataset *Chest X-Ray Pneumonia* (5.216 citra latih dan 624 citra uji) secara langsung ke lingkungan lokal Colab menggunakan `kagglehub` sebagai pengganti direktori Google Drive pribadi milik penulis repositori.
+  2. Memperbarui pemanggilan lapisan `layers.experimental.preprocessing.Rescaling` menjadi `layers.Rescaling` agar kompatibel dengan versi TensorFlow/Keras terbaru di Colab.
+* **Hasil Pelatihan Model:**
+  Model mencapai akurasi pelatihan sebesar **97,35%** (`loss: 0.0729`) dan akurasi validasi sebesar **75,96%** (`val_loss: 1.0725`) pada epoch ke-3. Perbedaan antara akurasi latih dan validasi ini menunjukkan indikasi awal *overfitting* karena keterbatasan jumlah epoch dan belum diterapkannya regularisasi *Dropout*.
 
 ![Screenshot Hasil Colab](chest%20error.png)
+![Screenshot Hasil Training Colab](hasil_perbaikan.png)
+![Screenshot Hasil Training Colab](hasil_perbaikan2.png)
 
 ---
 
